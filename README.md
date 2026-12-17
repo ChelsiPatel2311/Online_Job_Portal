@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Online Job Portal
 
 A comprehensive full-stack job portal application connecting students, job seekers, recruiters, and campus coordinators.
@@ -287,3 +288,6 @@ This project is provided as-is for educational purposes.
 ## Support
 
 For issues or questions, contact: info@jobportal.com
+=======
+# Online_Job_Portal
+>>>>>>> c0444fd1500e2f78d69843ac841c83da6838b29c
