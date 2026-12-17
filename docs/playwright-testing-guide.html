@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Playwright E2E Testing Guide — Online Job Portal</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #0f172a;
+  }
+
+  /* ---------- layout ---------- */
+  section { margin: 0 0 7mm; }
+  .page-break { break-before: page; }
+  h2 {
+    font-size: 15pt;
+    margin: 0 0 2.5mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 2px solid #4338ca;
+    break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block;
+    min-width: 9mm;
+    color: #4338ca;
+    font-variant-numeric: tabular-nums;
+  }
+  h3 { font-size: 11pt; margin: 5mm 0 1.5mm; color: #1e293b; break-after: avoid; }
+  h4 { font-size: 9.5pt; margin: 3.5mm 0 1mm; color: #334155; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: 0.8mm; }
+  .lede { font-size: 10.5pt; color: #475569; }
+  .muted { color: #64748b; }
+  .small { font-size: 8.5pt; }
+  code, .mono { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 8.6pt; }
+  code { background: #f1f5f9; padding: 0.4mm 1.2mm; border-radius: 1.2mm; color: #334155; }
+
+  pre {
+    font-family: Consolas, "SF Mono", Menlo, monospace;
+    font-size: 8.2pt;
+    line-height: 1.45;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 3.5mm 4mm;
+    border-radius: 2mm;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0 0 3mm;
+    break-inside: avoid;
+  }
+  pre .c { color: #94a3b8; }        /* comment */
+  pre .k { color: #c4b5fd; }        /* keyword */
+  pre .s { color: #86efac; }        /* string */
+
+  /* ---------- cover ---------- */
+  .cover { padding-top: 8mm; }
+  .cover-band {
+    background: linear-gradient(135deg, #312e81 0%, #4338ca 55%, #6366f1 100%);
+    color: #fff;
+    padding: 14mm 12mm 12mm;
+    border-radius: 3mm;
+    margin-bottom: 8mm;
+  }
+  .cover-band .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2.4px;
+    font-size: 8pt;
+    opacity: 0.85;
+    margin-bottom: 4mm;
+  }
+  .cover-band h1 {
+    font-size: 28pt;
+    line-height: 1.12;
+    margin: 0 0 4mm;
+    font-weight: 700;
+  }
+  .cover-band .sub { font-size: 11.5pt; opacity: 0.93; margin: 0; max-width: 135mm; }
+  .cover-meta {
+    display: flex;
+    gap: 4mm;
+    margin-bottom: 8mm;
+  }
+  .tile {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 2mm;
+    padding: 3.5mm;
+    text-align: center;
+  }
+  .tile .v { font-size: 17pt; font-weight: 700; color: #4338ca; line-height: 1.1; }
+  .tile .l { font-size: 7.6pt; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-top: 1mm; }
+  .tile.ok .v { color: #047857; }
+
+  /* ---------- tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.3pt;
+    margin: 0 0 4mm;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 8pt;
+    color: #64748b;
+    padding-bottom: 1.5mm;
+  }
+  th {
+    background: #eef2ff;
+    color: #312e81;
+    text-align: left;
+    font-weight: 600;
+    padding: 1.8mm 2mm;
+    border-bottom: 1.2px solid #c7d2fe;
+    vertical-align: bottom;
+  }
+  td {
+    padding: 1.6mm 2mm;
+    border-bottom: 1px solid #e9eef5;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td { background: #fafbff; }
+  tr { break-inside: avoid; }
+  td.num, th.num { text-align: center; width: 7mm; color: #64748b; }
+  td.mono { font-family: Consolas, Menlo, monospace; font-size: 7.6pt; color: #3730a3; }
+  td.steps { font-size: 7.8pt; color: #334155; }
+
+  /* ---------- components ---------- */
+  .callout {
+    border-left: 3px solid #4338ca;
+    background: #f5f7ff;
+    padding: 3mm 4mm;
+    border-radius: 0 2mm 2mm 0;
+    margin: 0 0 3.5mm;
+    font-size: 9pt;
+  }
+  .callout.warn { border-left-color: #b45309; background: #fffbeb; }
+  .callout.good { border-left-color: #047857; background: #ecfdf5; }
+  .callout b { color: #1e293b; }
+
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 2mm;
+    margin: 0 0 4mm;
+  }
+  .flow .node {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #4338ca;
+    border-radius: 2mm;
+    padding: 2.5mm;
+    text-align: center;
+    background: #fff;
+  }
+  .flow .node .t { font-weight: 700; font-size: 8.6pt; }
+  .flow .node .d { font-size: 7.3pt; color: #64748b; margin-top: 0.8mm; }
+  .flow .arrow { align-self: center; color: #94a3b8; font-size: 11pt; }
+
+  .pill {
+    display: inline-block;
+    font-size: 7pt;
+    padding: 0.5mm 1.8mm;
+    border-radius: 6mm;
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .pill.ok { background: #d1fae5; color: #065f46; }
+  .pill.fix { background: #fee2e2; color: #991b1b; }
+
+  .grid2 { display: flex; gap: 4mm; }
+  .grid2 > * { flex: 1; min-width: 0; }
+
+  .toc { font-size: 9.6pt; }
+  .toc div { display: flex; justify-content: space-between; padding: 1.1mm 0; border-bottom: 1px dotted #dbe3ee; }
+
+  footer-note { display: block; font-size: 7.5pt; color: #94a3b8; margin-top: 3mm; }
+
+  .kpi-row { display: flex; gap: 3mm; margin-bottom: 4mm; }
+  .kpi {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #047857;
+    border-radius: 2mm;
+    padding: 2.5mm 3mm;
+  }
+  .kpi .v { font-size: 13pt; font-weight: 700; color: #0f172a; }
+  .kpi .l { font-size: 7.4pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; }
+</style>
+</head>
+<body>
+
+<!-- =========================== COVER =========================== -->
+<div class="cover">
+  <div class="cover-band">
+    <div class="eyebrow">Quality assurance · E2E automation</div>
+    <h1>Playwright Test Suite<br />Implementation Guide</h1>
+    <p class="sub">Every test, the API it exercises, and the step-by-step flow it drives — for the Online Job Portal (React&nbsp;+&nbsp;Express&nbsp;+&nbsp;MongoDB).</p>
+  </div>
+
+  <div class="cover-meta">
+    <div class="tile"><div class="v">45</div><div class="l">Tests</div></div>
+    <div class="tile ok"><div class="v">45 / 45</div><div class="l">Passing</div></div>
+    <div class="tile"><div class="v">5</div><div class="l">Spec files</div></div>
+    <div class="tile"><div class="v">1.1 min</div><div class="l">Wall clock</div></div>
+    <div class="tile"><div class="v">23</div><div class="l">API routers</div></div>
+  </div>
+
+  <p class="lede"><b>Project:</b> Online Job Portal — <span class="mono">src/frontend</span> (React 18 / CRA, port 3000) and <span class="mono">src/backend</span> (Express, port 5000, MongoDB 27017).</p>
+  <p class="lede"><b>Scope of this document:</b> the automated browser test suite that was implemented for this project — what each test performs, which REST endpoints it calls, which UI steps it executes, how the suite is configured, and how to add the next test.</p>
+  <p class="lede"><b>Verified run:</b> 30 October 2026, Chromium (Desktop Chrome), 6 parallel workers (Playwright's default on this 12-core machine), MongoDB seeded with <span class="mono">seedDemoData.js</span>. Command: <span class="mono">npx playwright test</span> → <span class="mono">45 passed (1.1m)</span>.</p>
+
+  <div class="callout" style="margin-top:6mm">
+    <b>How to read this document.</b> Sections 1–4 explain the setup. <b>Section 5 is the core catalogue</b>: one row per test, showing the UI route, the API call, and the assertions that prove it works. Sections 6–7 give the wider API and dashboard map. Sections 8–11 cover results, the two bugs the suite caught, how to add tests, and troubleshooting.
+  </div>
+</div>
+
+<!-- =========================== TOC =========================== -->
+<section class="page-break">
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><span>1. What was built, and why</span><span class="muted">3</span></div>
+    <div><span>2. Architecture under test</span><span class="muted">3</span></div>
+    <div><span>3. Configuration — how the suite boots the app</span><span class="muted">4</span></div>
+    <div><span>4. The support layer (reusable steps)</span><span class="muted">6</span></div>
+    <div><span>5. Task catalogue — tests, APIs and steps</span><span class="muted">8</span></div>
+    <div><span>6. REST API reference used by the app</span><span class="muted">11</span></div>
+    <div><span>7. Dashboard section → API coverage map</span><span class="muted">13</span></div>
+    <div><span>8. Results of the verified run</span><span class="muted">14</span></div>
+    <div><span>9. Defects found and fixed by this suite</span><span class="muted">15</span></div>
+    <div><span>10. How to add the next test</span><span class="muted">15</span></div>
+    <div><span>11. Commands, fixtures and troubleshooting</span><span class="muted">17</span></div>
+  </div>
+
+  <h3>File map</h3>
+  <table>
+    <thead>
+      <tr><th style="width:46%">Path</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">src/frontend/playwright.config.js</td><td>Runner config: base URL, two <code>webServer</code> entries, artifacts, reporters.</td></tr>
+      <tr><td class="mono">src/frontend/tests/support/users.js</td><td>Demo accounts, dashboard routes, sidebar widths, staff-portal labels.</td></tr>
+      <tr><td class="mono">src/frontend/tests/support/auth.js</td><td>API login, session seeding, both login forms, <code>watchForProblems()</code>.</td></tr>
+      <tr><td class="mono">src/frontend/tests/support/layout.js</td><td><code>expectFooterBesideSidebar()</code> — the footer/sidebar regression check.</td></tr>
+      <tr><td class="mono">src/frontend/tests/auth.spec.js</td><td>12 tests — login, credentials, role mismatch, access control, logout.</td></tr>
+      <tr><td class="mono">src/frontend/tests/dashboards.spec.js</td><td>13 tests — 4 dashboards × (overview, footer layout, all sidebar sections) + narrow viewport.</td></tr>
+      <tr><td class="mono">src/frontend/tests/jobs.spec.js</td><td>4 tests — job feed, keyword filter, empty state, apply vs login.</td></tr>
+      <tr><td class="mono">src/frontend/tests/public-pages.spec.js</td><td>6 tests — home, About/Contact, register, staff role gate, 404, public footer.</td></tr>
+      <tr><td class="mono">src/frontend/tests/api.spec.js</td><td>10 tests — health, token issuance, 401/403, job feed contract.</td></tr>
+      <tr><td class="mono">src/frontend/tests/README.md</td><td>Short run guide that lives with the code.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================== 1 =========================== -->
+<section class="page-break">
+  <h2><span class="num">1</span>What was built, and why</h2>
+  <p class="lede">Before this work the repository had a placeholder Playwright install: one test navigated to <span class="mono">playwright.dev</span>, and twenty "TC01…TC20" tests only asserted that <span class="mono">&lt;body&gt;</span> was visible. Nothing touched the actual application.</p>
+
+  <p>The replacement suite is a real end-to-end harness. It drives the production React build through Chromium, talks to the live Express API, and reads/writes MongoDB. <b>Nothing is mocked</b> — if a route, guard, reducer or layout is broken, a test fails.</p>
+
+  <h3>Work performed</h3>
+  <table>
+    <thead><tr><th style="width:5mm" class="num">#</th><th style="width:26%">Task</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Inventoried the app</td><td>Enumerated 23 API routers, the 4 dashboards, their sidebar sections, and which component calls which endpoint.</td></tr>
+      <tr><td class="num">2</td><td>Replaced the config</td><td><span class="mono">playwright.config.js</span>: base URL, Chromium project, 1440×900 viewport, trace/screenshot/video on failure, HTML + list reporters, and automatic startup of both servers.</td></tr>
+      <tr><td class="num">3</td><td>Built a support layer</td><td>Three modules so no test hard-codes credentials, selectors or layout maths.</td></tr>
+      <tr><td class="num">4</td><td>Wrote 5 spec files</td><td>45 tests across auth, dashboards, job search, public pages and the REST API contract.</td></tr>
+      <tr><td class="num">5</td><td>Wired npm scripts</td><td><span class="mono">test:e2e</span>, <span class="mono">:headed</span>, <span class="mono">:ui</span>, <span class="mono">:report</span>.</td></tr>
+      <tr><td class="num">6</td><td>Fixed two app defects</td><td>Found by the new tests — see section 9.</td></tr>
+      <tr><td class="num">7</td><td>Verified cold start</td><td>Ran the whole suite from a machine with no servers up (port 3100 variant) and again on the default ports: 45/45.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Design rules the suite follows</h3>
+  <ul>
+    <li><b>Assert on behaviour, not copy that moves.</b> Display names are read from the API response, so renaming a demo user cannot break a test.</li>
+    <li><b>Seed a session through the API, not the UI.</b> Logging in through a form for 40 tests would add ~10s each and make every test fail together when the login page breaks. Only the login tests use the forms.</li>
+    <li><b>Fail on real problems.</b> <span class="mono">watchForProblems()</span> turns any uncaught JS error or API 5xx into a test failure, while 401/403 are tolerated because they are part of the access-control behaviour under test.</li>
+    <li><b>Leave no trace.</b> The only test data written to MongoDB (a job listing) is deleted in <span class="mono">afterAll</span>.</li>
+    <li><b>Use role-based locators.</b> <span class="mono">getByRole</span> / <span class="mono">getByPlaceholder</span> mirror what a user sees; CSS chains are reserved for the sidebar/footer geometry checks.</li>
+  </ul>
+</section>
+
+<!-- =========================== 2 =========================== -->
+<section>
+  <h2><span class="num">2</span>Architecture under test</h2>
+  <p>Each test is a real browser session. Playwright starts both processes, then the browser talks to React, React talks to Express through <span class="mono">axiosInstance</span>, and Express reads MongoDB.</p>
+
+  <div class="flow">
+    <div class="node"><div class="t">Playwright</div><div class="d">Chromium · Node</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="t">React app</div><div class="d">:3000 · CRA dev server</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="t">Express API</div><div class="d">:5000 · /api/*</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="t">MongoDB</div><div class="d">:27017 · jobportal</div></div>
+  </div>
+
+  <p class="small muted">The API tests (section 5.5) skip the browser and use Playwright's <span class="mono">request</span> fixture, which hits Express directly — that is how status codes and response shapes are asserted.</p>
+
+  <h3>Frontend routes covered</h3>
+  <table>
+    <thead><tr><th style="width:34%">Route</th><th style="width:24%">Access</th><th>What the tests assert</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/</td><td>Public</td><td>Landing hero, title <i>Online Job Portal</i>, Login/Register links, 404 fallback target</td></tr>
+      <tr><td class="mono">/about</td><td>Public</td><td>About heading, public footer (3 columns, copyright)</td></tr>
+      <tr><td class="mono">/contact</td><td>Public</td><td>Contact heading + form navigation</td></tr>
+      <tr><td class="mono">/login</td><td>Public</td><td>Job seeker / student login, validation, error message</td></tr>
+      <tr><td class="mono">/register</td><td>Public</td><td>Create Account form</td></tr>
+      <tr><td class="mono">/staff-login</td><td>Public</td><td>Role selector gate, then Admin / Recruiter / Coordinator forms</td></tr>
+      <tr><td class="mono">/jobs</td><td>Public + signed-in</td><td>Feed, keyword filter, empty state, Login&nbsp;to&nbsp;Apply vs Apply&nbsp;Now</td></tr>
+      <tr><td class="mono">/jobseeker-dashboard</td><td>student, jobseeker</td><td>Overview cards, 12 sidebar sections, footer layout</td></tr>
+      <tr><td class="mono">/recruiter-dashboard</td><td>recruiter</td><td>Overview cards, 11 sidebar sections, footer layout, logout</td></tr>
+      <tr><td class="mono">/coordinator-dashboard</td><td>coordinator</td><td>Overview cards, 10 sidebar sections, footer layout</td></tr>
+      <tr><td class="mono">/admin-dashboard</td><td>admin</td><td>6 stat cards, 11 sidebar sections, footer layout (1440px and 1000px)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <b>Guarding is client-side in two places.</b> <span class="mono">ProtectedRoute</span> redirects anonymous visitors to <span class="mono">/login</span>, and the same component returns a role mismatch as a redirect to <span class="mono">/</span>. The staff portal goes further: it accepts any valid credentials, then compares <span class="mono">user.role</span> with the chosen portal role and refuses with <i>“This account is registered as "student", not "Recruiter"”</i>. The suite tests both paths — client guard and API role guard (<span class="mono">roleMiddleware</span>).
+  </div>
+</section>
+
+<!-- =========================== 3 =========================== -->
+<section>
+  <h2><span class="num">3</span>Configuration — how the suite boots the app</h2>
+  <p><span class="mono">src/frontend/playwright.config.js</span> is the only file you normally touch. It starts the backend and the frontend itself, so <span class="mono">npm run test:e2e</span> works on a machine where nothing is running.</p>
+
+<pre><span class="c">// both servers start automatically unless already listening</span>
+webServer: [
+  {
+    command: <span class="s">'node server.js'</span>,
+    cwd: <span class="s">'../backend'</span>,
+    url: <span class="s">`${API_ORIGIN}/health`</span>,          <span class="c">// waits for 200</span>
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+    env: { PORT: <span class="s">'5000'</span> },
+  },
+  {
+    command: <span class="s">'npm start'</span>,
+    cwd: <span class="s">'.'</span>,
+    url: BASE_URL,
+    timeout: 180_000,
+    env: { BROWSER: <span class="s">'none'</span>, PORT: <span class="s">'3000'</span> },
+  },
+],</pre>
+
+  <table>
+    <thead><tr><th style="width:30%">Setting</th><th style="width:24%">Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">testDir</td><td class="mono">./tests</td><td>Every <span class="mono">*.spec.js</span> in there is picked up automatically.</td></tr>
+      <tr><td class="mono">fullyParallel</td><td>true</td><td>45 tests finish in ~1.1 min instead of ~4 min serially.</td></tr>
+      <tr><td class="mono">timeout / expect.timeout</td><td>60 s / 15 s</td><td>CRA's first compile is slow; dashboard sections fetch a lot of data.</td></tr>
+      <tr><td class="mono">viewport</td><td>1440 × 900</td><td>The dashboards are desktop-first; the narrow case is set per test.</td></tr>
+      <tr><td class="mono">trace</td><td>retain-on-failure</td><td>A failing run leaves a replayable trace (actions, DOM snapshots, network).</td></tr>
+      <tr><td class="mono">screenshot / video</td><td>only-on-failure / retain-on-failure</td><td>Visual evidence without bloating a green run.</td></tr>
+      <tr><td class="mono">actionTimeout / navigationTimeout</td><td>15 s / 30 s</td><td>Prevents a hung request from eating the whole 60 s budget.</td></tr>
+      <tr><td class="mono">reporter</td><td>list + html</td><td>Terminal feedback plus a browsable report in <span class="mono">playwright-report/</span>.</td></tr>
+      <tr><td class="mono">projects</td><td>chromium</td><td>One engine keeps the run fast; add Firefox/WebKit only when needed.</td></tr>
+      <tr><td class="mono">reuseExistingServer</td><td>!CI</td><td>Locally you keep your dev servers; CI always starts clean ones.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Environment overrides</h4>
+  <p class="small">Useful when ports 3000/5000 are taken by another process:</p>
+<pre>E2E_PORT=3100 E2E_BASE_URL=http://localhost:3100 npx playwright test
+E2E_API_URL=http://localhost:5001 npx playwright test tests/api.spec.js</pre>
+
+  <div class="callout warn">
+    <b>Prerequisites.</b> MongoDB must be running on <span class="mono">mongodb://localhost:27017</span> and the demo data must be seeded (<span class="mono">node scripts/seedDemoData.js</span> in <span class="mono">src/backend</span>). On Windows, <span class="mono">start-app.cmd</span> at the repo root starts MongoDB. Without the seed, every login fails with a clear message that names the missing step.
+  </div>
+</section>
+
+<!-- =========================== 4 =========================== -->
+<section>
+  <h2><span class="num">4</span>The support layer (reusable steps)</h2>
+  <p class="lede">Three small modules hold everything the spec files share. This is where a login or a layout expectation is changed once, for all 45 tests.</p>
+
+  <h3>4.1 <span class="mono">support/users.js</span> — the demo accounts</h3>
+  <table>
+    <thead><tr><th>Role</th><th>Email</th><th>Dashboard</th><th>Heading</th><th>Sidebar</th></tr></thead>
+    <tbody>
+      <tr><td>student</td><td class="mono">student@college.edu</td><td class="mono">/jobseeker-dashboard</td><td>My Dashboard</td><td>260 px</td></tr>
+      <tr><td>jobseeker</td><td class="mono">jobseeker@demo.com</td><td class="mono">/jobseeker-dashboard</td><td>My Dashboard</td><td>260 px</td></tr>
+      <tr><td>recruiter</td><td class="mono">recruiter@company.com</td><td class="mono">/recruiter-dashboard</td><td>Recruiter Dashboard</td><td>240 px</td></tr>
+      <tr><td>coordinator</td><td class="mono">coordinator@college.edu</td><td class="mono">/coordinator-dashboard</td><td>Coordinator Dashboard</td><td>260 px</td></tr>
+      <tr><td>admin</td><td class="mono">admin@jobportal.com</td><td class="mono">/admin-dashboard</td><td>Admin Dashboard</td><td>260 px</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Passwords live in the same file (<span class="mono">DEMO_PASSWORD</span> for seeded accounts, <span class="mono">ADMIN_PASSWORD</span> for the admin). The admin account also has a fixed staff-portal username (<span class="mono">MCA_09</span>) that the admin login form validates before calling the API. These are local demo credentials from <span class="mono">seedDemoData.js</span> — not production secrets.</p>
+
+  <h3>4.2 <span class="mono">support/auth.js</span> — five steps every test reuses</h3>
+  <table>
+    <thead><tr><th style="width:32%">Helper</th><th>What it performs</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">apiLogin(request, user)</td><td>POST <span class="mono">/api/auth/login</span>; asserts 200, returns <span class="mono">{ token, user }</span>; failure message names the seed script.</td></tr>
+      <tr><td class="mono">signInAs(page, user, path?)</td><td>API login → open <span class="mono">/</span> → write <span class="mono">token</span> + <span class="mono">user</span> to <span class="mono">localStorage</span> → open the dashboard.</td></tr>
+      <tr><td class="mono">loginThroughUserForm(page, user)</td><td>Drives <span class="mono">/login</span>: fill email + password, click <b>Login</b>.</td></tr>
+      <tr><td class="mono">loginThroughStaffPortal(page, role)</td><td>Drives <span class="mono">/staff-login</span>: pick the role in the dropdown, click <b>Continue as …</b>.</td></tr>
+      <tr><td class="mono">watchForProblems(page)</td><td>Returns an array that collects uncaught JS errors and API 5xx responses while a test runs.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Session seeding — why it is written this way</h4>
+<pre><span class="k">export async function</span> signInAs(page, user, path) {
+  <span class="k">const</span> { token, user: profile } = <span class="k">await</span> apiLogin(page.request, user);
+
+  <span class="k">await</span> page.goto(<span class="s">'/'</span>);              <span class="c">// same origin first…</span>
+  <span class="k">await</span> page.evaluate(([t, u]) =&gt; {
+    localStorage.setItem(<span class="s">'token'</span>, t);
+    localStorage.setItem(<span class="s">'user'</span>, JSON.stringify(u));
+  }, [token, profile]);
+
+  <span class="k">await</span> page.goto(path || user.dashboard);
+  <span class="k">return</span> { token, profile };
+}</pre>
+  <p class="small">It deliberately does <b>not</b> use <span class="mono">addInitScript</span>: that would re-inject the token on every navigation and make a logout test (which must stay logged out) impossible to write.</p>
+
+  <h3>4.3 <span class="mono">support/layout.js</span> — the footer regression check</h3>
+  <p>This is the assertion that locks in the dashboard footer fix: each dashboard has a fixed sidebar, and the shared footer must start where the sidebar ends instead of sliding underneath it.</p>
+<pre><span class="k">const</span> asideBox  = <span class="k">await</span> page.locator(<span class="s">'aside'</span>).boundingBox();
+<span class="k">const</span> footerBox = <span class="k">await</span> footer.boundingBox();
+
+<span class="c">// 1. footer.x starts exactly at the sidebar's right edge (±1px rounding)</span>
+expect(Math.abs(footerBox.x - (asideBox.x + asideBox.width))).toBeLessThanOrEqual(1);
+
+<span class="c">// 2. it still reaches the right edge of the viewport</span>
+expect(Math.abs(footerBox.x + footerBox.width - clientWidth)).toBeLessThanOrEqual(1);
+
+<span class="c">// 3. the first column is not painted under the sidebar</span>
+<span class="k">const</span> covered = <span class="k">await</span> about.evaluate((heading) =&gt; {
+  <span class="k">const</span> rect = heading.getBoundingClientRect();
+  <span class="k">const</span> topmost = document.elementFromPoint(rect.left + 4, rect.top + rect.height / 2);
+  <span class="k">return</span> !topmost || !heading.closest(<span class="s">'footer'</span>).contains(topmost);
+});
+expect(covered).toBe(<span class="k">false</span>);</pre>
+  <p class="small">Step 3 is the part that actually catches the bug: geometry alone can look right while an overlay still covers the text. <span class="mono">elementFromPoint</span> asks the browser what a click at that spot would hit.</p>
+</section>
+
+<!-- =========================== 5 =========================== -->
+<section class="page-break">
+  <h2><span class="num">5</span>Task catalogue — tests, APIs and steps</h2>
+  <p class="lede">One row per test. <b>Route</b> is what the browser opens; <b>API</b> is what the app calls while the test runs; <b>Steps</b> is the assertion order, i.e. what “pass” means.</p>
+  <p class="small muted">All API paths are relative to <span class="mono">http://localhost:5000</span>. Endpoints marked <span class="pill">auth</span> require the <span class="mono">Authorization: Bearer &lt;token&gt;</span> header.</p>
+
+  <h3>5.1 <span class="mono">auth.spec.js</span> — 12 tests</h3>
+  <table>
+    <thead><tr><th class="num">#</th><th style="width:23%">Test</th><th style="width:15%">Route</th><th style="width:24%">API</th><th>Steps / assertions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td><td>student signs in from the public login page</td><td class="mono">/login → /jobseeker-dashboard</td>
+        <td class="mono">POST /api/auth/login</td>
+        <td class="steps">1 API-call the account to learn its real display name · 2 fill email + password · 3 click <b>Login</b> · 4 URL ends in <span class="mono">/jobseeker-dashboard</span> · 5 heading <b>My Dashboard</b> · 6 “Welcome back, &lt;name&gt;!” in main · 7 “Welcome, &lt;name&gt;” in navbar</td>
+      </tr>
+      <tr>
+        <td class="num">2</td><td>wrong password is rejected</td><td class="mono">/login</td><td class="mono">POST /api/auth/login → 401</td>
+        <td class="steps">1 fill valid email + bad password · 2 submit · 3 error <b>Invalid email or password</b> visible · 4 URL still <span class="mono">/login</span> (proves the 401 interceptor no longer reloads)</td>
+      </tr>
+      <tr>
+        <td class="num">3</td><td>empty login form shows required-field errors</td><td class="mono">/login</td><td class="none">none — client validation</td>
+        <td class="steps">1 click <b>Login</b> with both fields empty · 2 “This field is required” appears · 3 no navigation (proves submit-time validation renders)</td>
+      </tr>
+      <tr>
+        <td class="num">4</td><td>admin signs in from the staff portal</td><td class="mono">/staff-login → /admin-dashboard</td><td class="mono">POST /api/auth/login <span class="pill">auth</span></td>
+        <td class="steps">1 select <b>Admin</b> · 2 click <b>Continue as Admin</b> · 3 heading <b>Admin Login</b> · 4 fill fixed username + password · 5 <b>Login as Admin</b> · 6 URL <span class="mono">/admin-dashboard</span> · 7 heading <b>Admin Dashboard</b></td>
+      </tr>
+      <tr>
+        <td class="num">5</td><td>admin login rejects a wrong username</td><td class="mono">/staff-login</td><td class="mono">POST /api/auth/login → 401</td>
+        <td class="steps">1 open admin form · 2 fill <span class="mono">not-an-admin</span> · 3 submit · 4 “Invalid credentials” · 5 still on <span class="mono">/staff-login</span></td>
+      </tr>
+      <tr>
+        <td class="num">6</td><td>recruiter signs in from the staff portal</td><td class="mono">/staff-login → /recruiter-dashboard</td><td class="mono">POST /api/auth/login</td>
+        <td class="steps">1 select <b>Recruiter</b> · 2 continue · 3 <b>Recruiter Login</b> heading · 4 fill seat credentials · 5 URL + <b>Recruiter Dashboard</b> heading</td>
+      </tr>
+      <tr>
+        <td class="num">7</td><td>coordinator signs in from the staff portal</td><td class="mono">/staff-login → /coordinator-dashboard</td><td class="mono">POST /api/auth/login</td>
+        <td class="steps">1 select <b>Campus Coordinator</b> · 2 continue · 3 <b>Campus Coordinator Login</b> heading · 4 credentials · 5 URL + <b>Coordinator Dashboard</b></td>
+      </tr>
+      <tr>
+        <td class="num">8</td><td>a student account is rejected on the recruiter portal</td><td class="mono">/staff-login</td><td class="mono">POST /api/auth/login</td>
+        <td class="steps">1 open recruiter form · 2 enter valid <i>student</i> credentials · 3 submit · 4 message <i>This account is registered as "student", not "Recruiter"</i> · 5 stays on <span class="mono">/staff-login</span>, no session written</td>
+      </tr>
+      <tr>
+        <td class="num">9</td><td>anonymous visitor is redirected from a dashboard</td><td class="mono">/recruiter-dashboard → /login</td><td class="none">none</td>
+        <td class="steps">1 open a protected route with empty <span class="mono">localStorage</span> · 2 <span class="mono">ProtectedRoute</span> redirects · 3 URL is <span class="mono">/login</span></td>
+      </tr>
+      <tr>
+        <td class="num">10</td><td>student cannot open the admin dashboard</td><td class="mono">/admin-dashboard → /</td><td class="none">none</td>
+        <td class="steps">1 seed a student session · 2 open <span class="mono">/admin-dashboard</span> · 3 role guard redirects to <span class="mono">/</span> · 4 admin UI never renders</td>
+      </tr>
+      <tr>
+        <td class="num">11</td><td>recruiter can log out from the dashboard sidebar</td><td class="mono">/recruiter-dashboard → /staff-login</td><td class="none">client-side <span class="mono">AuthContext.logout()</span></td>
+        <td class="steps">1 sign in · 2 click <b>Logout</b> inside <span class="mono">aside</span> · 3 URL <span class="mono">/staff-login</span> · 4 <span class="mono">localStorage.token</span> is <span class="mono">null</span></td>
+      </tr>
+      <tr>
+        <td class="num">12</td><td>student can log out from the navbar</td><td class="mono">/ → /</td><td class="none">client-side <span class="mono">AuthContext.logout()</span></td>
+        <td class="steps">1 sign in · 2 click navbar <b>Logout</b> · 3 URL <span class="mono">/</span> · 4 token cleared, navbar switches to Login/Register</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small muted">Note: <span class="mono">/api/auth/logout</span> exists on the server but the client does not call it — logout is purely local token removal, so the tests assert on <span class="mono">localStorage</span> and the route change.</p>
+</section>
+
+<!-- ---------- 5.2 ---------- -->
+<section>
+  <h3>5.2 <span class="mono">dashboards.spec.js</span> — 13 tests (4 roles × 3 + 1 narrow)</h3>
+  <p class="small">The suite loops over <span class="mono">admin, recruiter, coordinator, student</span>. Per role it runs the same three scenarios, so the table below lists the scenario once and names the role-specific data.</p>
+  <table>
+    <thead><tr><th class="num">#</th><th style="width:24%">Test (per role)</th><th style="width:20%">Route</th><th style="width:26%">API called on load</th><th>Steps / assertions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td><td>shows the signed-in user and the dashboard sidebar</td>
+        <td class="mono">/{role}-dashboard</td>
+        <td class="mono">GET /api/admin/stats/dashboard<br />GET /api/recruiter/dashboard<br />GET /api/coordinator/placement-drives<br />GET /api/applications/applicant/applications</td>
+        <td class="steps">1 sign in through the API · 2 heading matches the role · 3 wait for network idle · 4 “Welcome back, &lt;name&gt;!” · 5 <span class="mono">aside</span> visible with a <b>Logout</b> button · 6 every overview stat label present · 7 <b>zero</b> uncaught errors and <b>zero</b> API 5xx</td>
+      </tr>
+      <tr>
+        <td class="num">2</td><td>footer starts beside the sidebar instead of underneath it</td>
+        <td class="mono">/{role}-dashboard</td><td class="none">same as above (page data)</td>
+        <td class="steps">1 scroll footer into view · 2 <span class="mono">footer.x == aside.x + aside.width</span> (±1px) · 3 footer right edge == viewport right edge · 4 “About JobPortal” in viewport · 5 <span class="mono">elementFromPoint</span> proves it is not covered · 6 exactly 3 <span class="mono">.footer-section</span> · 7 copyright line present</td>
+      </tr>
+      <tr>
+        <td class="num">3</td><td>every sidebar section renders without crashing</td>
+        <td class="mono">/{role}-dashboard + each section</td>
+        <td class="mono">all endpoints in section 7 for that role</td>
+        <td class="steps">1 count <span class="mono">aside nav button</span> (must be &gt; 3) · 2 click each section in turn · 3 <span class="mono">expect.poll</span> until <span class="mono">main</span> text changes (20s cap) · 4 main still has content · 5 reopen the dashboard if a section navigates away · 6 no uncaught error or 5xx during the whole walk</td>
+      </tr>
+      <tr>
+        <td class="num">13</td><td>footer keeps its offset at a narrower window</td><td class="mono">/admin-dashboard</td><td class="none">same as above</td>
+        <td class="steps">1 set viewport to 1000×800 · 2 sign in as admin · 3 run the full footer geometry + occlusion check again</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>Overview cards asserted per role</h4>
+  <table>
+    <thead><tr><th style="width:18%">Role</th><th>Stat-card labels that must be on screen</th></tr></thead>
+    <tbody>
+      <tr><td>admin</td><td>Total Users · Total Jobs · Applications · Recruiters · Students · Job Seekers</td></tr>
+      <tr><td>recruiter</td><td>Posted Jobs · Total Applications · Active Jobs · Pending Review</td></tr>
+      <tr><td>coordinator</td><td>Total Drives · Upcoming Drives · Ongoing Drives · Completed Drives · Total Students · Pending Requests</td></tr>
+      <tr><td>student</td><td>Total Applications · Shortlisted · Interviews · Selected <span class="muted small">(rendered, not label-matched — values are data dependent)</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout good">
+    <b>The “every section” test is the widest coverage in the suite.</b> One admin run clicks 11 sections (Manage Users, Manage Students, Manage Recruiters, Manage Companies, Learning Materials, Manage Quizzes, Generate Report, Placement Monitor, Interview Monitor, Announcements, Complaints); the student run clicks 12. Across four roles that is roughly 44 section transitions per run, each with its own API calls — and any unhandled promise rejection or 500 fails the test on the spot.
+  </div>
+</section>
+
+<!-- ---------- 5.3 / 5.4 / 5.5 ---------- -->
+<section>
+  <h3>5.3 <span class="mono">jobs.spec.js</span> — 4 tests</h3>
+  <p class="small">The seeded jobs are all past their deadline, so <span class="mono">beforeAll</span> posts a fresh active job through the API and <span class="mono">afterAll</span> deletes it. Tests never depend on — or pollute — your database.</p>
+  <table>
+    <thead><tr><th class="num">#</th><th style="width:22%">Test</th><th style="width:13%">Route</th><th style="width:26%">API</th><th>Steps / assertions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td><td>lists active jobs and asks anonymous visitors to log in</td><td class="mono">/jobs</td>
+        <td class="mono">GET /api/jobs?status=active<br /><span class="small">setup: POST /api/jobs <span class="pill">auth</span></span></td>
+        <td class="steps">1 recruiter token via API · 2 POST the QA job (expect <b>201</b>, keep <span class="mono">_id</span>) · 3 open <span class="mono">/jobs</span> · 4 heading <b>Browse Jobs</b> · 5 “N jobs found” · 6 new job title + company visible · 7 <b>Login to Apply</b> present · 8 no <b>Apply Now</b> anywhere</td>
+      </tr>
+      <tr>
+        <td class="num">2</td><td>keyword filter narrows the list</td><td class="mono">/jobs</td><td class="mono">GET /api/jobs?status=active</td>
+        <td class="steps">1 open the feed · 2 type the unique job title into <i>Job title, skills, company…</i> · 3 counter becomes exactly <b>1 jobs found</b> · 4 that title is the visible row</td>
+      </tr>
+      <tr>
+        <td class="num">3</td><td>empty result shows the empty state, Clear Filters restores</td><td class="mono">/jobs</td><td class="mono">GET /api/jobs?status=active</td>
+        <td class="steps">1 search <span class="mono">zzz-no-such-job-zzz</span> · 2 <b>No jobs found</b> + <i>Try adjusting your search filters</i> · 3 click <b>Clear Filters</b> · 4 input is empty · 5 the job is listed again</td>
+      </tr>
+      <tr>
+        <td class="num">4</td><td>signed-in student applies instead of being sent to login</td><td class="mono">/jobs</td><td class="mono">GET /api/jobs?status=active<br />POST /api/auth/login</td>
+        <td class="steps">1 seed student session · 2 open <span class="mono">/jobs</span> · 3 <b>Apply Now</b> visible · 4 <b>Login to Apply</b> count is 0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 <span class="mono">public-pages.spec.js</span> — 6 tests</h3>
+  <table>
+    <thead><tr><th class="num">#</th><th style="width:24%">Test</th><th style="width:14%">Route</th><th style="width:22%">API</th><th>Steps / assertions</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>home page renders landing content</td><td class="mono">/</td><td class="mono">GET /api/stats/home</td><td class="steps">1 title is <b>Online Job Portal</b> · 2 brand visible · 3 hero heading <i>Find Your Dream Job Today</i> · 4 Login + Register links present</td></tr>
+      <tr><td class="num">2</td><td>navbar navigates to About and Contact</td><td class="mono">/ → /about → /contact</td><td class="none">none</td><td class="steps">1 click <b>About Us</b> · 2 URL <span class="mono">/about</span> + h1 <b>About JobPortal</b> · 3 click <b>Contact Us</b> · 4 URL <span class="mono">/contact</span> + heading</td></tr>
+      <tr><td class="num">3</td><td>register page shows the account form</td><td class="mono">/register</td><td class="none">none</td><td class="steps">1 open · 2 heading <b>Create Account</b> visible</td></tr>
+      <tr><td class="num">4</td><td>staff portal requires a role before continuing</td><td class="mono">/staff-login</td><td class="none">none</td><td class="steps">1 button reads <b>Select a Role to Continue</b> and is disabled · 2 choose <i>coordinator</i> · 3 button becomes <b>Continue as Campus Coordinator</b> · 4 click → <b>Campus Coordinator Login</b> · 5 register link href is <span class="mono">/staff-register?role=coordinator</span></td></tr>
+      <tr><td class="num">5</td><td>unknown URLs fall back to home</td><td class="mono">/this-route-does-not-exist</td><td class="none">none</td><td class="steps">1 open · 2 URL rewrites to <span class="mono">/</span> · 4 hero heading visible (no blank page)</td></tr>
+      <tr><td class="num">6</td><td>footer renders on public pages</td><td class="mono">/about</td><td class="none">none</td><td class="steps">1 scroll to <span class="mono">footer.footer</span> · 2 <b>About JobPortal</b> heading · 3 exactly 3 <span class="mono">.footer-section</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.5 <span class="mono">api.spec.js</span> — 10 tests (no browser)</h3>
+  <table>
+    <thead><tr><th class="num">#</th><th style="width:30%">Test</th><th style="width:34%">API</th><th>Assertion</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>health check reports the server is running</td><td class="mono">GET /health</td><td class="steps">200 and <span class="mono">{ success: true }</span></td></tr>
+      <tr><td class="num">2–6</td><td>issues a token for each seeded account<br /><span class="muted small">admin, recruiter, coordinator, student, jobseeker</span></td><td class="mono">POST /api/auth/login</td><td class="steps">200 · <span class="mono">data.token</span> is a string · <span class="mono">data.user</span> matches the email and role</td></tr>
+      <tr><td class="num">7</td><td>rejects a wrong password</td><td class="mono">POST /api/auth/login</td><td class="steps">401 · message matches <i>invalid email or password</i></td></tr>
+      <tr><td class="num">8</td><td>protected endpoints require a token</td><td class="mono">GET /api/admin/stats/dashboard</td><td class="steps">401 · message matches <i>no token</i></td></tr>
+      <tr><td class="num">9</td><td>role guard blocks a recruiter from admin endpoints</td><td class="mono">GET /api/admin/stats/dashboard <span class="pill">auth</span></td><td class="steps">login as recruiter · call admin stats · <b>403</b> · message matches <i>not authorized</i></td></tr>
+      <tr><td class="num">10</td><td>public job feed returns active jobs with pagination</td><td class="mono">GET /api/jobs?status=active</td><td class="steps">200 · <span class="mono">data.jobs</span> is an array · <span class="mono">data.pagination</span> has page/limit/total · every job has <span class="mono">jobStatus === 'active'</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================== 6 =========================== -->
+<section>
+  <h2><span class="num">6</span>REST API reference used by the app</h2>
+  <p class="lede">The suite exercises a slice of the API; this is the full surface it sits on, so you can see where a new test should point.</p>
+  <table>
+    <thead><tr><th style="width:24%">Mount</th><th style="width:16%">Guard</th><th>Key endpoints</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/api/auth</td><td>public</td><td>POST register · verify-otp · resend-otp · login · forgot-password · reset-password · logout <span class="pill">auth</span></td></tr>
+      <tr><td class="mono">/api/profile</td><td class="small">auth</td><td>GET me · jobseeker/student profile (GET, POST by role) · POST resume · PUT photo</td></tr>
+      <tr><td class="mono">/api/jobs</td><td class="small">public + recruiter</td><td>GET / · GET /:jobId · POST / · PUT /:jobId · DELETE /:jobId · GET /recruiter/jobs · POST /:jobId/renew</td></tr>
+      <tr><td class="mono">/api/applications</td><td class="small">auth</td><td>POST / (multipart resume) · GET /applicant/applications · GET /job/:jobId · PUT /:id/status · DELETE /:id · GET / (admin)</td></tr>
+      <tr><td class="mono">/api/interviews</td><td class="small">auth + role</td><td>POST / · GET / (admin) · candidate / recruiter / coordinator lists · PUT :id/status|reschedule|cancel · POST ai/questions · ai/shortlist</td></tr>
+      <tr><td class="mono">/api/admin</td><td class="small">admin</td><td>GET stats/dashboard · students/list · recruiters/list · PUT recruiters/:id/verify · GET / · PUT :id/status · DELETE :id</td></tr>
+      <tr><td class="mono">/api/recruiter</td><td class="small">recruiter</td><td>profile (GET, POST) · dashboard · candidates/:jobId · notification · campus-notifications (+ /mine) · placement-stats</td></tr>
+      <tr><td class="mono">/api/coordinator</td><td class="small">coordinator</td><td>profile · placement-drives (+ /all) · POST placement-drive · PUT placement-drive/:id · students/list · students/:driveId</td></tr>
+      <tr><td class="mono">/api/notifications</td><td class="small">auth</td><td>GET / · GET /campus · GET /unread/count · PUT /read-all · PUT /:id/read</td></tr>
+      <tr><td class="mono">/api/reports</td><td class="small">admin</td><td>GET /:reportType · GET /pdf (blob) · GET /placement</td></tr>
+      <tr><td class="mono">/api/complaints</td><td class="small">auth</td><td>GET / · POST / · PUT /:id (status + adminNote)</td></tr>
+      <tr><td class="mono">/api/announcements</td><td class="small">admin</td><td>GET / · POST / · DELETE /:id</td></tr>
+      <tr><td class="mono">/api/learning</td><td class="small">public + admin</td><td>GET / · GET /:id · POST /:id/view · POST / (pdf upload) · PUT/PATCH/:id · DELETE /:id</td></tr>
+      <tr><td class="mono">/api/quizzes</td><td class="small">public + admin</td><td>GET / · GET /:id · POST /:id/submit · GET /my/attempts · admin/all · admin/stats/:id · POST /generate (AI) · POST/PUT/DELETE</td></tr>
+      <tr><td class="mono">/api/contact</td><td>public</td><td>POST / — contact form</td></tr>
+      <tr><td class="mono">/api/drive-requests</td><td class="small">auth</td><td>POST / (recruiter) · GET /all?status= · PUT /:id (coordinator decision)</td></tr>
+      <tr><td class="mono">/api/resumes</td><td class="small">auth</td><td>GET / · GET /:id · POST / · PUT /:id · DELETE /:id — resume builder documents</td></tr>
+      <tr><td class="mono">/api/chat</td><td class="small">auth</td><td>users/recruiters · users/candidates · conversations (GET, POST) · messages (GET, POST) · PUT read</td></tr>
+      <tr><td class="mono">/api/ai-chat</td><td class="small">optional auth</td><td>GET /status · POST /message · POST /message/stream (SSE) · conversations CRUD · GET/DELETE /history</td></tr>
+      <tr><td class="mono">/api/jobs-match</td><td class="small">auth</td><td>GET / — AI job matching for a candidate</td></tr>
+      <tr><td class="mono">/api/stats</td><td>public</td><td>GET /home — landing page counters</td></tr>
+      <tr><td class="mono">/uploads</td><td>public</td><td>Static resumes, learning PDFs and profile photos</td></tr>
+      <tr><td class="mono">/health</td><td>public</td><td>Readiness probe used by Playwright's <span class="mono">webServer</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Auth is a JWT in <span class="mono">Authorization: Bearer …</span>, verified by <span class="mono">authMiddleware</span>; <span class="mono">roleMiddleware([...])</span> then checks the role, returning 401 for a missing token and 403 for a wrong role — exactly what <span class="mono">api.spec.js</span> asserts.</p>
+</section>
+
+<!-- =========================== 7 =========================== -->
+<section>
+  <h2><span class="num">7</span>Dashboard section → API coverage map</h2>
+  <p class="lede">What the “every sidebar section renders” test actually triggers, per role. Each row is one click in the run.</p>
+
+  <h4>Admin — 11 sections</h4>
+  <table>
+    <thead><tr><th style="width:26%">Section</th><th>Endpoint(s) on open / action</th></tr></thead>
+    <tbody>
+      <tr><td>Admin Dashboard</td><td class="mono">GET /api/admin/stats/dashboard</td></tr>
+      <tr><td>Manage Users</td><td class="mono">GET /api/admin · PUT /api/admin/:id/status · DELETE /api/admin/:id</td></tr>
+      <tr><td>Manage Students</td><td class="mono">GET /api/admin/students/list</td></tr>
+      <tr><td>Manage Recruiters</td><td class="mono">GET /api/admin/recruiters/list · PUT /api/admin/recruiters/:id/verify</td></tr>
+      <tr><td>Manage Companies</td><td class="mono">GET /api/admin/recruiters/list · PUT /api/admin/:id/status · DELETE /api/admin/:id</td></tr>
+      <tr><td>Learning Materials</td><td class="mono">GET /api/learning?limit=200&amp;all=true · POST/PUT/PATCH/DELETE /api/learning</td></tr>
+      <tr><td>Manage Quizzes</td><td class="mono">GET /api/quizzes/admin/all · admin/stats/:id · POST /api/quizzes · POST /api/quizzes/generate</td></tr>
+      <tr><td>Generate Report</td><td class="mono">GET /api/reports/:type · GET /api/reports/pdf (blob)</td></tr>
+      <tr><td>Placement Monitor</td><td class="mono">GET /api/reports/placement · GET /api/reports/pdf</td></tr>
+      <tr><td>Interview Monitor</td><td class="mono">GET /api/interviews (admin)</td></tr>
+      <tr><td>Announcements</td><td class="mono">GET/POST /api/announcements · DELETE /api/announcements/:id</td></tr>
+      <tr><td>Complaints</td><td class="mono">GET /api/complaints · PUT /api/complaints/:id</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div>
+      <h4>Recruiter — 11 sections</h4>
+      <table>
+        <thead><tr><th style="width:38%">Section</th><th>Endpoint(s)</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td class="mono">GET /api/recruiter/dashboard · GET /api/jobs/recruiter/jobs · GET /api/notifications</td></tr>
+          <tr><td>Post Job</td><td class="mono">POST /api/jobs</td></tr>
+          <tr><td>Company Drive Request</td><td class="mono">POST /api/drive-requests</td></tr>
+          <tr><td>Campus Notifications</td><td class="mono">GET /api/recruiter/campus-notifications/mine</td></tr>
+          <tr><td>Candidates</td><td class="mono">GET /api/recruiter/candidates/:jobId · PUT /api/applications/:id/status</td></tr>
+          <tr><td>Placement Stats</td><td class="mono">GET /api/recruiter/placement-stats</td></tr>
+          <tr><td>Messages</td><td class="mono">GET/POST /api/chat/conversations</td></tr>
+          <tr><td>Interviews</td><td class="mono">GET /api/interviews/recruiter/interviews?filter=</td></tr>
+          <tr><td>Notifications</td><td class="mono">GET /api/notifications · PUT /api/notifications/read-all</td></tr>
+          <tr><td>Send Notification</td><td class="mono">POST /api/recruiter/notification</td></tr>
+          <tr><td>Update Profile</td><td class="mono">GET/POST /api/recruiter/profile</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Coordinator — 10 sections</h4>
+      <table>
+        <thead><tr><th style="width:38%">Section</th><th>Endpoint(s)</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td class="mono">GET /api/coordinator/placement-drives · students/list · GET /api/drive-requests/all?status=pending</td></tr>
+          <tr><td>Company Requests</td><td class="mono">GET /api/drive-requests/all · PUT /api/drive-requests/:id</td></tr>
+          <tr><td>Campus Notifications</td><td class="mono">GET /api/notifications/campus · PUT /api/notifications/:id/read</td></tr>
+          <tr><td>Send Notification</td><td class="mono">POST /api/recruiter/notification</td></tr>
+          <tr><td>Manage Placement</td><td class="mono">GET /api/coordinator/placement-drives · PUT /api/coordinator/placement-drive/:id</td></tr>
+          <tr><td>Create Drive</td><td class="mono">POST /api/coordinator/placement-drive</td></tr>
+          <tr><td>Manage Students</td><td class="mono">GET /api/coordinator/students/list</td></tr>
+          <tr><td>Student Interviews</td><td class="mono">GET /api/interviews/coordinator/interviews</td></tr>
+          <tr><td>Update Profile</td><td class="mono">GET/POST /api/coordinator/profile</td></tr>
+          <tr><td>Logout</td><td class="muted">client-side only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h4>Student / job seeker — 12 sections</h4>
+  <table>
+    <thead><tr><th style="width:22%">Section</th><th>Endpoint(s)</th></tr></thead>
+    <tbody>
+      <tr><td>Dashboard</td><td class="mono">GET /api/applications/applicant/applications · GET /api/interviews/candidate/interviews · GET /api/notifications</td></tr>
+      <tr><td>Browse Jobs</td><td class="mono">GET /api/jobs?status=active → opens /jobs</td></tr>
+      <tr><td>AI Job Matches</td><td class="mono">GET /api/jobs-match</td></tr>
+      <tr><td>My Applications</td><td class="mono">GET /api/applications/applicant/applications · DELETE /api/applications/:id</td></tr>
+      <tr><td>Interviews</td><td class="mono">GET /api/interviews/candidate/interviews?filter=</td></tr>
+      <tr><td>Messages</td><td class="mono">GET/POST /api/chat/conversations · messages</td></tr>
+      <tr><td>Learning Materials</td><td class="mono">GET /api/learning?limit=200 · POST /api/learning/:id/view</td></tr>
+      <tr><td>Take Quizzes</td><td class="mono">GET /api/quizzes · POST /api/quizzes/:id/submit</td></tr>
+      <tr><td>My Quiz Results</td><td class="mono">GET /api/quizzes/my/attempts</td></tr>
+      <tr><td>Notifications</td><td class="mono">GET /api/notifications · PUT /api/notifications/:id/read</td></tr>
+      <tr><td>Update Profile</td><td class="mono">GET/POST /api/profile/student · PUT /api/profile/photo</td></tr>
+      <tr><td>Resume Builder</td><td class="mono">GET/POST /api/resumes · POST /api/profile/resume</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================== 8 & 9 =========================== -->
+<section>
+  <h2><span class="num">8</span>Results of the verified run</h2>
+  <p>Measured on 30 Oct 2026 with <span class="mono">npx playwright test</span> (Chromium, 6 workers — Playwright's default here, MongoDB seeded). Exit code 0.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">45</div><div class="l">Passed</div></div>
+    <div class="kpi"><div class="v">0</div><div class="l">Failed / flaky</div></div>
+    <div class="kpi"><div class="v">1.1 min</div><div class="l">Wall clock</div></div>
+    <div class="kpi"><div class="v">~3.9 min</div><div class="l">Sum of test time</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:30%">Spec file</th><th class="num">Tests</th><th style="width:14%">Sum of test time</th><th>Share of the suite</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">auth.spec.js</td><td class="num">12</td><td>95.1 s</td><td>Login flows are the slowest — each form submission renders a full dashboard.</td></tr>
+      <tr><td class="mono">dashboards.spec.js</td><td class="num">13</td><td>84.3 s</td><td>4 role loops + 44 sidebar transitions + footer geometry.</td></tr>
+      <tr><td class="mono">public-pages.spec.js</td><td class="num">6</td><td>22.9 s</td><td>Static pages; dominated by the first CRA compile.</td></tr>
+      <tr><td class="mono">jobs.spec.js</td><td class="num">4</td><td>16.7 s</td><td>Includes creating and deleting the temporary job.</td></tr>
+      <tr><td class="mono">api.spec.js</td><td class="num">10</td><td>15.3 s</td><td>No browser: pure HTTP against Express.</td></tr>
+      <tr><td><b>Total</b></td><td class="num"><b>45</b></td><td><b>234.3 s</b></td><td>Wall clock is lower because tests run in parallel.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <b>Known noise in the run log.</b> The backend logs <i>“Gmail SMTP failed (Invalid login: 535 …)”</i> at startup. That is a local environment issue (no SMTP credentials) and does not fail any test — no test asserts on email delivery. If you want a clean log, configure SMTP or ignore that line.
+  </div>
+
+  <h3>Artifacts produced by a run</h3>
+  <table>
+    <thead><tr><th style="width:30%">Path</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">playwright-report/</td><td>HTML report: per-test steps, error context, attachments. <span class="mono">npm run test:e2e:report</span>.</td></tr>
+      <tr><td class="mono">test-results/&lt;test&gt;/trace.zip</td><td>Replayable trace (actions, DOM snapshots, network, console).</td></tr>
+      <tr><td class="mono">test-results/&lt;test&gt;/test-failed-1.png</td><td>Screenshot at the moment of failure (when <span class="mono">page</span> was in use).</td></tr>
+      <tr><td class="mono">test-results/&lt;test&gt;/error-context.md</td><td>Accessibility snapshot of the page — the quickest way to see what the UI actually showed.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:6mm"><span class="num">9</span>Defects found and fixed by this suite</h2>
+  <p>The first honest run of the new tests failed in two places. Both were real application bugs, not test bugs.</p>
+
+  <h3>9.1 <span class="pill fix">fixed</span> 401 interceptor reloaded the login page</h3>
+  <p><span class="mono">src/frontend/src/utils/axiosInstance.js</span> — the response interceptor cleared the token and did <span class="mono">window.location.href = '/login'</span> for <b>every</b> 401, including the 401 returned by the login request itself. The redirect reloaded the app, wiping the “Invalid email or password” message, so a user saw a blank login form after typing a wrong password.</p>
+  <p class="small"><b>Fix:</b> skip the redirect when the failing request is an auth endpoint, and let the click handler surface the message. Test 5.1#2 now covers it.</p>
+
+  <h3>9.2 <span class="pill fix">fixed</span> submit-time validation errors were never rendered</h3>
+  <p><span class="mono">src/frontend/src/hooks/useForm.js</span> — <span class="mono">handleSubmit</span> validated every field and stored the errors, but <span class="mono">touched</span> was only set on blur. The form only displays an error when its field is touched, so submitting an empty form produced no visible feedback at all.</p>
+  <p class="small"><b>Fix:</b> submitting now marks the validated fields as touched alongside writing the errors. Test 5.1#3 covers it.</p>
+
+  <div class="callout good">
+    <b>Why these matter.</b> Neither bug is visible from a happy-path click-through. They only appear when a test asserts the <i>negative</i> branch — which is exactly the kind of coverage the placeholder suite lacked.
+  </div>
+</section>
+
+<!-- =========================== 10 =========================== -->
+<section>
+  <h2><span class="num">10</span>How to add the next test</h2>
+  <p class="lede">A five-step recipe. Nothing in the config needs to change — drop a file in <span class="mono">tests/</span> and it is picked up.</p>
+
+  <ol>
+    <li><b>Pick the behaviour</b> and the role that can reach it (see section 7 for which section calls which endpoint).</li>
+    <li><b>Sign in cheaply:</b> <span class="mono">await signInAs(page, USERS.recruiter)</span> — never repeat the form flow unless you are testing the form.</li>
+    <li><b>Navigate by role, not CSS:</b> <span class="mono">page.getByRole('button', { name: 'Post Job' })</span>.</li>
+    <li><b>Assert the outcome</b>, including the API side effect when it matters (<span class="mono">page.waitForResponse</span>).</li>
+    <li><b>Guard against silent breakage:</b> start the test with <span class="mono">watchForProblems(page)</span> and assert the array is empty at the end.</li>
+  </ol>
+
+<pre><span class="k">import</span> { test, expect } from <span class="s">'@playwright/test'</span>;
+<span class="k">import</span> { USERS } from <span class="s">'./support/users'</span>;
+<span class="k">import</span> { signInAs, watchForProblems } from <span class="s">'./support/auth'</span>;
+
+test.describe(<span class="s">'Recruiter — post a job'</span>, () =&gt; {
+  test(<span class="s">'new listing appears in the recruiter dashboard'</span>, <span class="k">async</span> ({ page }) =&gt; {
+    <span class="k">await</span> signInAs(page, USERS.recruiter);
+    <span class="k">const</span> problems = watchForProblems(page);
+
+    <span class="k">await</span> page.getByRole(<span class="s">'button'</span>, { name: <span class="s">'Post Job'</span> }).click();
+
+    <span class="c">// wait for the request the submit triggers, not for a timeout</span>
+    <span class="k">const</span> created = page.waitForResponse(
+      (r) =&gt; r.url().includes(<span class="s">'/api/jobs'</span>) &amp;&amp; r.request().method() === <span class="s">'POST'</span>
+    );
+    <span class="k">await</span> page.getByPlaceholder(<span class="s">'Job title'</span>).fill(<span class="s">`E2E Role ${Date.now()}`</span>);
+    <span class="c">// …fill the remaining required fields…</span>
+    <span class="k">await</span> page.getByRole(<span class="s">'button'</span>, { name: <span class="s">/publish|post job/i</span> }).click();
+
+    expect((<span class="k">await</span> created).status()).toBe(201);
+    expect(problems, problems.join(<span class="s">'\n'</span>)).toEqual([]);
+  });
+});</pre>
+
+  <h4>Conventions that keep the suite stable</h4>
+  <ul>
+    <li><b>Data you create, you delete.</b> Follow <span class="mono">jobs.spec.js</span>: create in <span class="mono">beforeAll</span> through the API, remove in <span class="mono">afterAll</span>, and make names unique with a run id.</li>
+    <li><b>Never assert on a count you did not create.</b> Seeded data changes; assert “contains this row”, not “has 7 rows”.</li>
+    <li><b>Prefer <span class="mono">expect.poll</span> over <span class="mono">waitForTimeout</span></b> for async UI — polling fails with a message instead of wasting time.</li>
+    <li><b>Scope locators.</b> <span class="mono">page.locator('aside')</span> vs <span class="mono">page.locator('main')</span> avoids matching the same “Logout” text twice.</li>
+    <li><b>Give each file one concern</b> so a failure points at one area.</li>
+  </ul>
+
+  <h4>Selectors used by this suite (the vocabulary to reuse)</h4>
+  <table>
+    <thead><tr><th style="width:44%">Selector</th><th>Matches</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">getByRole('heading', { name: 'My Dashboard' })</td><td>Dashboard h1 — the steady anchor after a sign-in</td></tr>
+      <tr><td class="mono">locator('aside')</td><td>Dashboard sidebar (all its buttons are sections or Logout)</td></tr>
+      <tr><td class="mono">locator('main')</td><td>Dashboard content area — its text changing proves a section rendered</td></tr>
+      <tr><td class="mono">locator('footer.footer')</td><td>Shared footer on public pages and dashboards</td></tr>
+      <tr><td class="mono">locator('input[name="email"]')</td><td>Public login form fields (controlled inputs, name attributes)</td></tr>
+      <tr><td class="mono">getByPlaceholder('Enter your registered email')</td><td>Staff portal credential form</td></tr>
+      <tr><td class="mono">locator('select')</td><td>The staff-portal role dropdown</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================== 11 =========================== -->
+<section>
+  <h2><span class="num">11</span>Commands, fixtures and troubleshooting</h2>
+
+  <h3>Commands</h3>
+  <table>
+    <thead><tr><th style="width:34%">Command</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">npm run test:e2e</td><td>Full suite, headless, list + HTML report.</td></tr>
+      <tr><td class="mono">npm run test:e2e:headed</td><td>Watch the browser — best for a first look at a new test.</td></tr>
+      <tr><td class="mono">npm run test:e2e:ui</td><td>Playwright UI mode: time-travel, pick a locator, re-run one test.</td></tr>
+      <tr><td class="mono">npm run test:e2e:report</td><td>Open the last HTML report.</td></tr>
+      <tr><td class="mono">npx playwright test tests/auth.spec.js</td><td>One file.</td></tr>
+      <tr><td class="mono">npx playwright test -g "footer starts beside"</td><td>One test by title.</td></tr>
+      <tr><td class="mono">npx playwright test --workers=1</td><td>Serial — useful when debugging shared data.</td></tr>
+      <tr><td class="mono">npx playwright show-trace test-results/&lt;test&gt;/trace.zip</td><td>Replay a failure.</td></tr>
+      <tr><td class="mono">npx playwright install chromium</td><td>One-time browser download.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Troubleshooting</h3>
+  <table>
+    <thead><tr><th style="width:36%">Symptom</th><th>Cause and fix</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Every login test fails with <i>API login failed … Start MongoDB and run seedDemoData.js</i></td>
+        <td>MongoDB is not running or the demo data is missing. Run <span class="mono">start-app.cmd</span>, then <span class="mono">node scripts/seedDemoData.js</span> in <span class="mono">src/backend</span>.</td>
+      </tr>
+      <tr>
+        <td>“Port 3000 is already in use” / webServer timeout</td>
+        <td>Another dev server holds the port. Either keep it (it is reused locally) or run with <span class="mono">E2E_PORT=3100</span>.</td>
+      </tr>
+      <tr>
+        <td>First test times out at 60s, the rest pass</td>
+        <td>CRA is compiling for the first time. The <span class="mono">webServer</span> timeout (180s) covers it; rerun once the bundle is warm.</td>
+      </tr>
+      <tr>
+        <td>Footer geometry test fails by a few pixels</td>
+        <td>A scrollbar or a changed sidebar width. The expected width per role is in <span class="mono">support/users.js</span>; the assertion allows ±1px rounding only.</td>
+      </tr>
+      <tr>
+        <td>“section … did not render”</td>
+        <td>That sidebar section threw or its API returned 5xx. Open the trace — the failing request is in the network panel.</td>
+      </tr>
+      <tr>
+        <td>Job filter test reports more than one match</td>
+        <td>A previous run left a job behind (unique titles use a run id, so this is rare). Delete rows whose title starts with <i>QA Automation Engineer</i>.</td>
+      </tr>
+      <tr>
+        <td>Tests pass locally but fail in CI</td>
+        <td>CI sets <span class="mono">retries=1</span>, <span class="mono">workers=2</span> and never reuses servers — so CI always boots its own on ports 3000/5000 and needs MongoDB reachable from the runner.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>What is not covered yet</h3>
+  <ul>
+    <li><b>Write workflows</b> — posting a job through the form, applying with a resume upload, approving a drive request, generating a report PDF. These mutate data; they need a disposable fixture account or a cleanup step per test.</li>
+    <li><b>OTP / password reset</b> — <span class="mono">/api/auth/verify-otp</span> and the reset flow need a mail catcher (or a mocked transport) to read the code.</li>
+    <li><b>AI features</b> — the Career Assistant (SSE stream), AI quiz generation and job matching require an API key; see the mock transport used for local demos.</li>
+    <li><b>Real-time chat</b> — needs two browser contexts and a socket assertion.</li>
+    <li><b>Visual regression</b> — <span class="mono">toHaveScreenshot()</span> baselines are not added; the layout is asserted geometrically instead, which is less brittle.</li>
+  </ul>
+
+  <div class="callout">
+    <b>Bottom line.</b> 45 tests, 5 files, ~4 minutes of sequential work in 1.1 minutes wall clock, no mocks, no leftover data. The suite covers authentication, every role's dashboard and all of its sections, the public site, the job feed, the API contract, and the footer layout bug that started this work — so the next regression in any of those areas fails a test instead of reaching a user.
+  </div>
+</section>
+
+</body>
+</html>

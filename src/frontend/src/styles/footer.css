@@ -1,0 +1,71 @@
+.footer {
+  background: #1a1a2e;
+  color: white;
+  padding: 40px 20px;
+  margin-top: 60px;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.footer-section h3 {
+  font-size: 16px;
+  margin-bottom: 15px;
+  color: #667eea;
+}
+
+.footer-section ul {
+  list-style: none;
+}
+
+.footer-section ul li {
+  margin-bottom: 10px;
+}
+
+.footer-section a {
+  color: #bbb;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-section a:hover {
+  color: #667eea;
+}
+
+.footer-bottom {
+  border-top: 1px solid #333;
+  padding-top: 20px;
+  text-align: center;
+  color: #888;
+}
+
+/* Dashboard pages keep a fixed sidebar on the left. Offset the footer so the
+   sidebar never covers it and the footer aligns with the dashboard content.
+   Each dashboard sets --dashboard-sidebar to its own sidebar width. */
+.footer--dashboard {
+  margin-left: var(--dashboard-sidebar, 260px);
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .footer {
+    padding: 30px 15px;
+  }
+
+  /* Dashboard sidebars stay fixed at every width, so the footer keeps its
+     offset here too — otherwise the sidebar would cover it again. */
+  .footer--dashboard {
+    margin-left: var(--dashboard-sidebar, 260px);
+  }
+}

@@ -1,0 +1,45 @@
+﻿/* ── Resume Builder Styles ─────────────────────────────────── */
+@media print {
+  .rb-toolbar, .rb-sidebar, nav, header, footer { display: none !important; }
+  .rb-resume-page { box-shadow: none !important; margin: 0 !important; }
+  @page { size: A4 portrait; margin: 0; }
+}
+.rb-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+@media (max-width: 1024px) { .rb-card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px)  { .rb-card-grid { grid-template-columns: 1fr; } }
+.rb-template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+@media (max-width: 768px) { .rb-template-grid { grid-template-columns: 1fr; } }
+.rb-form-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1024px) { .rb-form-layout { grid-template-columns: 1fr; } }
+.rb-preview-panel { position: sticky; top: 80px; }
+@media (max-width: 1024px) { .rb-preview-panel { display: none; } }
+.rb-preview-panel.show { display: block; }
+.rb-resume-page {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+  transform-origin: top left;
+}
+.rb-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: rb-shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes rb-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.rb-fade-out { animation: rb-fadeOut 0.4s ease forwards; }
+@keyframes rb-fadeOut { to { opacity: 0; transform: scale(0.95); } }
